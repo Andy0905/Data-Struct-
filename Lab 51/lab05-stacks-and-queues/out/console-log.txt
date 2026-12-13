@@ -1,0 +1,106 @@
+
+======================================================================
+1. STACK LIFO TRACE  -  push 10, push 20, pop
+======================================================================
+new ArrayStack(5)       Stack top -> bottom: []  size=0/5, top=-1
+push(10)                Stack top -> bottom: [10]  size=1/5, top=0
+push(20)                Stack top -> bottom: [20, 10]  size=2/5, top=1
+peek() -> 20            Stack top -> bottom: [20, 10]  size=2/5, top=1
+pop()  -> 20            Stack top -> bottom: [10]  size=1/5, top=0
+isEmpty() = false, isFull() = false
+
+======================================================================
+2. QUEUE FIFO TRACE  -  enqueue A, enqueue B, dequeue
+======================================================================
+new ArrayQueue(5)       Queue front -> rear: []  size=0/5, front=0, rear=-1
+enqueue(A) -> id 1      Queue front -> rear: [1]  size=1/5, front=0, rear=0
+enqueue(B) -> id 2      Queue front -> rear: [1, 2]  size=2/5, front=0, rear=1
+peek() -> id 1 (A)     Queue front -> rear: [1, 2]  size=2/5, front=0, rear=1
+dequeue() -> id 1 (A)   Queue front -> rear: [2]  size=1/5, front=1, rear=1
+isEmpty() = false, isFull() = false
+
+======================================================================
+3. EDGE CASES  -  underflow, overflow, fill to capacity, drain all
+======================================================================
+--- stack: pop/peek while empty ---
+pop() on empty   -> caught IllegalStateException: Stack underflow: cannot pop an empty stack
+peek() on empty  -> caught IllegalStateException: Stack underflow: cannot peek an empty stack
+--- stack: fill to capacity 3, then push ---
+after 3 pushes          Stack top -> bottom: [3, 2, 1]  size=3/3, top=2
+isFull() = true
+push(4) on full  -> caught IllegalStateException: Stack overflow: capacity 3 already reached
+--- stack: remove all items (LIFO order) ---
+popped: 3 2 1
+after drain             Stack top -> bottom: []  size=0/3, top=-1  isEmpty=true
+--- queue: dequeue/peek while empty ---
+dequeue() empty  -> caught IllegalStateException: Queue underflow: cannot dequeue an empty queue
+peek() empty     -> caught IllegalStateException: Queue underflow: cannot peek an empty queue
+--- queue: fill to capacity 3, then enqueue ---
+after 3 enqueues        Queue front -> rear: [1, 2, 3]  size=3/3, front=0, rear=2
+isFull() = true
+enqueue(4) full  -> caught IllegalStateException: Queue overflow: capacity 3 already reached
+--- queue: serve all items (FIFO order) ---
+served: 1 2 3
+after drain             Queue front -> rear: []  size=0/3, front=0, rear=-1  isEmpty=true
+--- invalid capacities ---
+new ArrayStack(0) -> caught IllegalArgumentException: Capacity must be > 0, got 0
+new ArrayQueue(-2) -> caught IllegalArgumentException: Capacity must be > 0, got -2
+
+======================================================================
+4. CIRCULAR QUEUE WRAP-AROUND  -  rear jumps back to slot 0
+======================================================================
+enqueue 10, 20, 30      Queue front -> rear: [10, 20, 30]  size=3/3, front=0, rear=2
+dequeue() -> 10          Queue front -> rear: [20, 30]  size=2/3, front=1, rear=2
+enqueue 40 (rear wraps)  Queue front -> rear: [20, 30, 40]  size=3/3, front=1, rear=0
+  slot 0 is reused instead of growing the array
+dequeue() -> 20          Queue front -> rear: [30, 40]  size=2/3, front=2, rear=0
+enqueue 50 (wraps again) Queue front -> rear: [30, 40, 50]  size=3/3, front=2, rear=1
+drain (FIFO): 30 40 50
+after drain             Queue front -> rear: []  size=0/3, front=0, rear=-1
+enqueue 99 (queue reused) Queue front -> rear: [99]  size=1/3, front=0, rear=0
+
+======================================================================
+5. SIMULATION A: NOTE-TAKING APP WITH UNDO (ArrayStack, capacity 5)
+======================================================================
+TYPE   "Stacks"  -> note "Stacks"   undo depth 1/5
+TYPE   "and"  -> note "Stacks and"   undo depth 2/5
+TYPE   "queues"  -> note "Stacks and queues"   undo depth 3/5
+UNDO   -> note "Stacks and"   undo depth 2/5
+UNDO   -> note "Stacks"   undo depth 1/5
+TYPE   "are"  -> note "Stacks are"   undo depth 2/5
+TYPE   "LIFO"  -> note "Stacks are LIFO"   undo depth 3/5
+UNDO   -> note "Stacks are"   undo depth 2/5
+TYPE   "not FIFO"  -> note "Stacks are not FIFO"   undo depth 3/5
+--- try to overflow the undo history ---
+TYPE   "one"  -> note "Stacks are not FIFO one"   undo depth 4/5
+TYPE   "two"  -> note "Stacks are not FIFO one two"   undo depth 5/5
+TYPE   "three" -> refused: undo history full (5/5), undo first
+--- undo everything, then undo once more ---
+UNDO   -> note "Stacks are not FIFO one"   undo depth 4/5
+UNDO   -> note "Stacks are not FIFO"   undo depth 3/5
+UNDO   -> note "Stacks are"   undo depth 2/5
+UNDO   -> note "Stacks"   undo depth 1/5
+UNDO   -> note ""   undo depth 0/5
+UNDO   -> nothing to undo (history empty)
+final note: ""
+TYPE   "Recovered"  -> note "Recovered"   undo depth 1/5
+after typing again: "Recovered"
+
+======================================================================
+6. SIMULATION B: HELP-DESK CUSTOMER SERVICE (circular ArrayQueue, capacity 3)
+======================================================================
+ARRIVE A   (ticket #1) -> front -> rear: [A(#1)]  size=1/3, front=0, rear=0
+ARRIVE B   (ticket #2) -> front -> rear: [A(#1), B(#2)]  size=2/3, front=0, rear=1
+ARRIVE C   (ticket #3) -> front -> rear: [A(#1), B(#2), C(#3)]  size=3/3, front=0, rear=2
+SERVE  ticket #1 (A  ) -> front -> rear: [B(#2), C(#3)]  size=2/3, front=1, rear=2
+ARRIVE D   (ticket #4) -> front -> rear: [B(#2), C(#3), D(#4)]  size=3/3, front=1, rear=0
+ARRIVE E -> refused: waiting room full (3/3), customer must come back
+LINE   front -> rear: [B(#2), C(#3), D(#4)]  size=3/3, front=1, rear=0
+SERVE  ticket #2 (B  ) -> front -> rear: [C(#3), D(#4)]  size=2/3, front=2, rear=0
+SERVE  ticket #3 (C  ) -> front -> rear: [D(#4)]  size=1/3, front=0, rear=0
+SERVE  ticket #4 (D  ) -> front -> rear: []  size=0/3, front=0, rear=-1
+SERVE  -> nobody waiting (queue empty)
+ARRIVE F   (ticket #5) -> front -> rear: [F(#5)]  size=1/3, front=0, rear=0
+final waiting count = 1
+
+=== END OF DEMO: every section finished without an uncaught exception ===

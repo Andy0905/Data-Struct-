@@ -1,0 +1,110 @@
+
+== ArrayStack - basics ==
+PASS  new stack isEmpty
+PASS  new stack size 0
+PASS  new stack topIndex -1
+PASS  new stack isFull false
+PASS  new stack capacity 5
+PASS  new stack toArray empty
+PASS  push 10 -> peek 10
+PASS  push 10 -> size 1
+PASS  push 10 -> topIndex 0
+PASS  push 20 -> order top->bottom [20, 10]
+PASS  peek does not remove
+PASS  LIFO pop 1 -> 20
+PASS  LIFO pop 2 -> 10
+PASS  pop all -> isEmpty
+PASS  clear empties the stack
+PASS  stack reusable after clear
+PASS  default capacity is 5
+PASS  describe shows top->bottom and state
+
+== ArrayStack - limits and invalid input ==
+PASS  pop on empty throws IllegalStateException  (IllegalStateException: Stack underflow: cannot pop an empty stack)
+PASS  peek on empty throws IllegalStateException  (IllegalStateException: Stack underflow: cannot peek an empty stack)
+PASS  capacity 3 filled -> isFull
+PASS  filled stack topIndex == capacity-1
+PASS  push on full throws IllegalStateException  (IllegalStateException: Stack overflow: capacity 3 already reached)
+PASS  failed push did not change the stack
+PASS  capacity 1 can hold one item
+PASS  capacity 1 pop works
+PASS  capacity 0 throws IllegalArgumentException  (IllegalArgumentException: Capacity must be > 0, got 0)
+PASS  negative capacity throws IllegalArgumentException  (IllegalArgumentException: Capacity must be > 0, got -2)
+PASS  default stack holds exactly 5 items
+PASS  default stack 6th push overflows  (IllegalStateException: Stack overflow: capacity 5 already reached)
+
+== ArrayStack - randomized model check (2000 operations) ==
+PASS  random pushes/pops/peeks match java.util.ArrayDeque oracle
+
+== ArrayQueue - basics ==
+PASS  new queue isEmpty
+PASS  new queue size 0
+PASS  new queue front 0, rear -1
+PASS  new queue isFull false
+PASS  new queue toArray empty
+PASS  enqueue 10 -> peek 10
+PASS  enqueue 10 -> size 1
+PASS  enqueue 10 -> front 0, rear 0
+PASS  enqueue 20 -> rear 1
+PASS  peek does not remove
+PASS  FIFO dequeue 1 -> 10
+PASS  FIFO dequeue 2 -> 20
+PASS  dequeue all -> isEmpty and indexes reset
+PASS  clear empties the queue
+PASS  queue reusable after clear
+PASS  default queue capacity is 5
+PASS  describe shows front->rear and indexes
+
+== ArrayQueue - circular wrap-around ==
+PASS  capacity 3 filled -> isFull
+PASS  enqueue on full throws IllegalStateException  (IllegalStateException: Queue overflow: capacity 3 already reached)
+PASS  dequeue front value 10
+PASS  rear wrapped to slot 0
+PASS  front still points at slot 1
+PASS  wrapped queue keeps FIFO order [20, 30, 40]
+PASS  wrapped queue is full again
+PASS  serve wrapped 1 -> 20
+PASS  second wrap keeps order [30, 40, 50]
+PASS  serve wrapped 2 -> 30
+PASS  serve wrapped 3 -> 40
+PASS  serve wrapped 4 -> 50
+PASS  after serving everything the queue is empty and reset
+PASS  dequeue on empty throws IllegalStateException  (IllegalStateException: Queue underflow: cannot dequeue an empty queue)
+PASS  peek on empty throws IllegalStateException  (IllegalStateException: Queue underflow: cannot peek an empty queue)
+PASS  queue capacity 0 throws IllegalArgumentException  (IllegalArgumentException: Capacity must be > 0, got 0)
+PASS  capacity 1 queue full after one enqueue
+PASS  capacity 1 dequeue works
+PASS  capacity 1 queue reusable
+
+== ArrayQueue - 100 enqueue/dequeue cycles in a capacity-4 ring ==
+PASS  100 cycles stay FIFO and never exceed capacity
+
+== ArrayQueue - randomized model check (2000 operations) ==
+PASS  random enqueues/dequeues/peeks match java.util.ArrayDeque oracle
+
+== NoteUndoDemo - undo history built on ArrayStack ==
+PASS  typing two words builds the note
+PASS  undo depth is 2
+UNDO   -> note "Stacks"   undo depth 1/5
+PASS  undo returns true
+PASS  undo removes the last edit only
+UNDO   -> note ""   undo depth 0/5
+PASS  undo twice restores the empty note
+UNDO   -> nothing to undo (history empty)
+PASS  undo on empty history returns false and does not crash
+PASS  edit refused when undo history is full
+UNDO   -> note "one"   undo depth 1/2
+PASS  after one undo the refused edit can be typed
+PASS  undo history is a separate stack (depth never exceeds capacity)
+
+== HelpDeskSimulation - service order built on circular ArrayQueue ==
+PASS  three customers are waiting
+PASS  arrival refused while the waiting room is full
+PASS  serving removes exactly one customer
+PASS  serving everyone empties the line
+PASS  serving an empty line does not crash
+PASS  line accepts new customer after it was drained
+
+--------------------------------------------------------------
+RESULT: 84 passed, 0 failed
+--------------------------------------------------------------
