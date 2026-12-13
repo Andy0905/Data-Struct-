@@ -1,0 +1,139 @@
+﻿LAB 6 - STUDENTMANAGER DEMONSTRATION
+
+
+=== 1. ADD STUDENTS ===
+addStudent(S-1001, Maria Santos    ,  88.5) -> true
+addStudent(S-1002, Aaron Reyes     ,  91.0) -> true
+addStudent(S-1003, Bea Cruz        ,  88.5) -> true
+addStudent(S-1004, Carlo Dela Cruz ,  91.0) -> true
+addStudent(S-1005, Dana Lim        ,  79.0) -> true
+addStudent(S-1006, Aaron Reyes     ,  91.0) -> true
+
+Try adding duplicate ID S-1003:
+addStudent(S-1003) -> false (expected false)
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1001   Maria Santos              88.50
+1    S-1002   Aaron Reyes               91.00
+2    S-1003   Bea Cruz                  88.50
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1005   Dana Lim                  79.00
+5    S-1006   Aaron Reyes               91.00
+
+=== 2. FIND BY ID ===
+findById("S-1003")  -> S-1003   Bea Cruz                  88.50
+findById(" s-9999 ") -> null (expected null)
+
+=== 3. UPDATE GRADE ===
+updateGrade(S-1001, 95.0) -> true
+updateGrade(S-9999, 90.0) -> false (expected false)
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1001   Maria Santos              95.00
+1    S-1002   Aaron Reyes               91.00
+2    S-1003   Bea Cruz                  88.50
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1005   Dana Lim                  79.00
+5    S-1006   Aaron Reyes               91.00
+
+=== 4. REMOVE BY ID ===
+removeById(S-1005) -> true
+removeById(S-9999) -> false (expected false)
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1001   Maria Santos              95.00
+1    S-1002   Aaron Reyes               91.00
+2    S-1003   Bea Cruz                  88.50
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1006   Aaron Reyes               91.00
+
+=== 5. SORT BY NAME (A-Z, then ID) ===
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1002   Aaron Reyes               91.00
+1    S-1006   Aaron Reyes               91.00
+2    S-1003   Bea Cruz                  88.50
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1001   Maria Santos              95.00
+
+=== 6. SORT BY GRADE (HIGH TO LOW, then name, then ID) ===
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1001   Maria Santos              95.00
+1    S-1002   Aaron Reyes               91.00
+2    S-1006   Aaron Reyes               91.00
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1003   Bea Cruz                  88.50
+
+=== 7. EDGE-CASE CHECKS ===
+Blank ID rejected -> ID cannot be blank.
+Grade 101 rejected -> Grade must be between 0 and 100.
+Null student rejected -> Student cannot be null.
+Grade -5 rejected -> Grade must be between 0 and 100.
+Maria's grade after rejected update -> 95.0 (still 95.0)
+
+=== FINAL LIST ===
+Idx  ID       Name                       Grade
+---  -------  -------------------------  -----
+0    S-1001   Maria Santos              95.00
+1    S-1002   Aaron Reyes               91.00
+2    S-1006   Aaron Reyes               91.00
+3    S-1004   Carlo Dela Cruz           91.00
+4    S-1003   Bea Cruz                  88.50
+
+
+============================================================
+AUTOMATED TESTS
+============================================================
+
+
+-- addStudent --
+PASS  first student is added
+PASS  size after first add (expected 1)
+PASS  second student is added
+PASS  size after second add (expected 2)
+PASS  duplicate ID is rejected
+PASS  size unchanged after duplicate (expected 2)
+PASS  original duplicate record is untouched (expected Ana)
+
+-- findById --
+PASS  exact ID (expected S-2)
+PASS  trimmed + case-insensitive ID (expected S-2)
+PASS  missing ID returns null (expected null)
+PASS  null ID returns null (expected null)
+PASS  blank ID returns null (expected null)
+
+-- updateGrade --
+PASS  existing ID is updated
+PASS  new grade is stored (expected 75.5)
+PASS  missing ID is not updated
+PASS  missing update did not create a record (expected 1)
+PASS  grade below 0 is rejected -> Grade must be between 0 and 100.
+PASS  grade above 100 is rejected -> Grade must be between 0 and 100.
+PASS  NaN grade is rejected -> Grade must be between 0 and 100.
+PASS  failed updates leave grade unchanged (expected 75.5)
+
+-- removeById --
+PASS  existing ID is removed
+PASS  size after remove (expected 1)
+PASS  removed record can no longer be found (expected null)
+PASS  same ID cannot be removed twice
+PASS  missing ID returns false
+PASS  null ID returns false
+PASS  other record is untouched (expected Ben)
+
+-- sortByName --
+PASS  name A-Z then ID for equal names (expected S-10,S-11,S-30,S-20)
+
+-- sortByGrade --
+PASS  grade high-to-low, then name, then ID (expected S-11,S-12,S-20,S-10,S-30)
+
+-- validation --
+PASS  blank ID is rejected -> ID cannot be blank.
+PASS  null name is rejected -> Name cannot be blank.
+PASS  null student is rejected by addStudent -> Student cannot be null.
+
+-- getStudents view --
+PASS  returned list cannot be modified externally
+
+RESULT: 33 passed, 0 failed
