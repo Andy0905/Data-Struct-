@@ -1,0 +1,51 @@
+﻿=== TEST PHASE: BEFORE BUILD (TODO stubs) ===
+
+> java -cp out test.StudentAuthoredTest
+FAIL  rangeSearch keeps both inclusive endpoints :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  rangeSearch on an empty tree is empty :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.rangeSearch
+FAIL  root delete promotes successor and keeps successor.right :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+
+----------------------------------------------------------------
+Student-authored tests (written before Build): 0 passed, 3 failed, 3 total
+
+Failure details:
+  - rangeSearch keeps both inclusive endpoints :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - rangeSearch on an empty tree is empty :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.rangeSearch
+  - root delete promotes successor and keeps successor.right :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+
+
+> java -cp out test.LabTestRunner
+FAIL  empty tree: size, height, misses, delete, traversals, range :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.size
+FAIL  null keys and values are rejected :: java.lang.AssertionError: put null key (expected NullPointerException, got UnsupportedOperationException: TODO: finish BinarySearchTree.put)
+FAIL  ordering: pre/in/post/level traversals and height :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  duplicate key replaces value and does not increase size :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  range search is inclusive and ascending :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  range search: inverted, empty, and outside ranges :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete leaf :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete node with one child :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete root with two children (successor case) :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete root whose successor has a right child :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete root with one child and delete only node :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  delete missing key leaves tree unchanged :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  degenerate sorted insertion produces a chain :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+FAIL  generic string keys and clear() :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+
+----------------------------------------------------------------
+Acceptance tests: 0 passed, 14 failed, 14 total
+
+Failure details:
+  - empty tree: size, height, misses, delete, traversals, range :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.size
+  - null keys and values are rejected :: java.lang.AssertionError: put null key (expected NullPointerException, got UnsupportedOperationException: TODO: finish BinarySearchTree.put)
+  - ordering: pre/in/post/level traversals and height :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - duplicate key replaces value and does not increase size :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - range search is inclusive and ascending :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - range search: inverted, empty, and outside ranges :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete leaf :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete node with one child :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete root with two children (successor case) :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete root whose successor has a right child :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete root with one child and delete only node :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - delete missing key leaves tree unchanged :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - degenerate sorted insertion produces a chain :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+  - generic string keys and clear() :: java.lang.UnsupportedOperationException: TODO: finish BinarySearchTree.put
+

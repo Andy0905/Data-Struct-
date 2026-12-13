@@ -1,0 +1,30 @@
+﻿=== TEST PHASE: AFTER BUILD ===
+
+> java -cp out test.StudentAuthoredTest
+PASS  rangeSearch keeps both inclusive endpoints
+PASS  rangeSearch on an empty tree is empty
+PASS  root delete promotes successor and keeps successor.right
+
+----------------------------------------------------------------
+Student-authored tests (written before Build): 3 passed, 0 failed, 3 total
+
+
+> java -cp out test.LabTestRunner
+PASS  empty tree: size, height, misses, delete, traversals, range
+PASS  null keys and values are rejected
+PASS  ordering: pre/in/post/level traversals and height
+PASS  duplicate key replaces value and does not increase size
+PASS  range search is inclusive and ascending
+PASS  range search: inverted, empty, and outside ranges
+PASS  delete leaf
+PASS  delete node with one child
+PASS  delete root with two children (successor case)
+PASS  delete root whose successor has a right child
+PASS  delete root with one child and delete only node
+PASS  delete missing key leaves tree unchanged
+PASS  degenerate sorted insertion produces a chain
+PASS  generic string keys and clear()
+
+----------------------------------------------------------------
+Acceptance tests: 14 passed, 0 failed, 14 total
+
