@@ -1,0 +1,48 @@
+Lab 07 - HashMap complexity measurements
+JVM: Java 21.0.13 (Eclipse Adoptium)
+Timer: System.nanoTime(); median of 5 trials after 5 warm-up rounds
+
+1) Single-key lookup: HashMap.get vs ArrayList.indexOf
+n             HashMap ns/op    ArrayList ns/op       speed-up
+----------  ----------------  ------------------  -------------
+1000                   72.2             1504.4          20.9x
+10000                  75.6            14286.5         189.1x
+100000                103.8           129159.2        1244.9x
+
+2) HashMap put/get/remove (unique String keys)
+n               put ns/op      get ns/op     remove ns/op
+----------  --------------  --------------  ----------------
+10000                99.5           69.8             45.5
+100000               58.2           66.3             19.3
+
+3) StudentDirectory.snapshot() copy cost (O(n))
+n               ms/snapshot       ns/entry
+----------  ----------------  --------------
+10000                 0.720           72.0
+100000                8.357           83.6
+
+4) Character frequency counting (FrequencyCounter.letterFrequency)
+letters             ms/pass        ns/char
+------------  --------------  --------------
+1000                 0.0151           15.1
+10000                0.1807           18.1
+100000               1.6785           16.8
+
+5) Pathological hashing: every key hashes to bucket 0
+n            String-key ns/op  Colliding-key ns/op
+----------  ------------------  --------------------
+1000                     94.5               1820.8
+4000                     74.2              12202.8
+16000                    65.9              67994.7
+
+Notes:
+- HashMap get is average O(1); ArrayList.indexOf scans to the target
+  position, which averages n/2 comparisons for hits (all targets exist).
+- put includes occasional table resizing, so it is amortised O(1).
+- The colliding-key probe uses smaller n because building it is O(n^2).
+- Java 8+ treeifies long buckets. Tree search is O(log n) when full hash
+  codes or Comparable keys give a direction. In this probe every full hash
+  is equal and the keys are non-Comparable, so TreeNode.find searches
+  both subtrees and lookup stays O(n).
+- The frequency O(n^2) worst case is theoretical for Character keys
+  (Character is Comparable with well-spread hashes), so it is not measured.

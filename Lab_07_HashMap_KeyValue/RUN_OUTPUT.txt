@@ -1,0 +1,183 @@
+Lab 07 - HashMap and Key-Value Structures
+Acceptance test runner (assertions enabled)
+
+-- Empty map --
+PASS  size is zero (expected 0)
+PASS  isEmpty is true
+PASS  missing lookup returns null (expected null)
+PASS  null lookup returns null (expected null)
+PASS  blank lookup returns null (expected null)
+PASS  contains is false
+PASS  student list is empty
+PASS  id list is empty
+PASS  snapshot is empty
+PASS  average is empty
+PASS  update on empty returns false
+PASS  remove on empty returns false
+PASS  top(0) is empty
+
+-- Add and retrieve --
+PASS  first add succeeds
+PASS  size after first add (expected 1)
+PASS  directory is no longer empty
+PASS  second add succeeds
+PASS  record is found
+PASS  name is correct (expected Ben)
+PASS  grade is correct (expected 91.0)
+PASS  lookup ignores case and spaces (expected Ben)
+PASS  wrong ID returns null (expected null)
+PASS  student list is in ID order (expected 2025-001,2025-002)
+PASS  snapshot has both keys
+
+-- Duplicate key --
+PASS  duplicate ID is rejected
+PASS  size unchanged after duplicate (expected 1)
+PASS  original name is preserved (expected Alice)
+PASS  original grade is preserved (expected 90.0)
+PASS  lower-case duplicate is rejected
+PASS  space-padded duplicate is rejected
+PASS  still only one record (expected 1)
+PASS  snapshot still has one record after rejection (expected 1)
+PASS  different ID is accepted
+
+-- Missing key --
+PASS  absent lookup returns null (expected null)
+PASS  contains is false
+PASS  update reports false
+PASS  failed update did not add a record (expected 1)
+PASS  remove reports false
+PASS  failed remove did not change size (expected 1)
+PASS  existing record is untouched (expected Alice)
+
+-- Record update --
+PASS  existing ID updates
+PASS  new grade is stored (expected 75.5)
+PASS  name is preserved (expected Alice)
+PASS  ID is preserved (expected 2025-001)
+PASS  snapshot taken before update keeps old grade (expected 90.0)
+PASS  caller's old object is unchanged (expected 90.0)
+PASS  update ignores case and spaces
+PASS  second update is stored (expected 88.0)
+PASS  lower boundary 0 is accepted
+PASS  upper boundary 100 is accepted
+PASS  grade below 0 is rejected -> Grade must be a finite number between 0 and 100.
+PASS  grade above 100 is rejected -> Grade must be a finite number between 0 and 100.
+PASS  NaN grade is rejected -> Grade must be a finite number between 0 and 100.
+PASS  infinite grade is rejected -> Grade must be a finite number between 0 and 100.
+PASS  failed updates leave grade unchanged (expected 100.0)
+PASS  other record is untouched (expected 80.0)
+PASS  average uses updated grades (expected 90.0)
+PASS  top student is correct (expected 2025-001)
+
+-- Removal --
+PASS  existing ID is removed
+PASS  size after remove (expected 1)
+PASS  removed record cannot be found (expected null)
+PASS  removing the same ID twice returns false
+PASS  null ID returns false
+PASS  blank ID returns false
+PASS  other record is untouched (expected Ben)
+PASS  last record is removed
+PASS  directory is empty again
+PASS  removed record is not contained
+PASS  id list is empty after removals
+
+-- Snapshot safety --
+PASS  snapshot starts with both records (expected 2)
+PASS  snapshot is keyed by ID (expected Alice)
+PASS  snapshot is not a live view (expected 2)
+PASS  live directory has the new record (expected 3)
+PASS  snapshot value is unchanged by a later update (expected 90.0)
+PASS  live value shows the update (expected 10.0)
+PASS  snapshot cannot be modified -> null
+PASS  snapshot entries cannot be removed -> null
+PASS  snapshot entry values cannot be replaced -> null
+PASS  snapshot key set cannot remove -> null
+PASS  student list is read-only -> null
+PASS  id list is read-only -> null
+PASS  top list is read-only -> null
+PASS  student list is a copy (expected 3)
+PASS  id list is a copy (expected 3)
+PASS  top list is a copy (expected 2)
+PASS  top copy does not gain the new record
+PASS  live directory still grows (expected 4)
+PASS  snapshot uses the canonical key
+PASS  snapshot has no original-case key
+PASS  record keeps its original ID spelling (expected s-77)
+
+-- Validation --
+PASS  null ID is rejected -> ID cannot be blank.
+PASS  blank ID is rejected -> ID cannot be blank.
+PASS  null name is rejected -> Name cannot be blank.
+PASS  blank name is rejected -> Name cannot be blank.
+PASS  negative grade is rejected -> Grade must be a finite number between 0 and 100.
+PASS  grade above 100 is rejected -> Grade must be a finite number between 0 and 100.
+PASS  null student is rejected by addStudent -> Student cannot be null.
+PASS  negative top limit is rejected -> Limit cannot be negative.
+PASS  ID is trimmed (expected 2025-009)
+PASS  name is trimmed (expected Ana)
+
+-- Frequency counter (repeated characters) --
+PASS  letter counts are correct (expected {R=1, D=1, E=1, W=1, H=1, L=3, O=2})
+PASS  case is ignored (expected {A=2, Z=2})
+PASS  digits and punctuation are ignored (expected {A=1, B=1, C=1})
+PASS  repeated character accumulates (expected {A=4})
+PASS  single letter (expected {Q=1})
+PASS  empty input gives empty map
+PASS  only punctuation gives empty map
+PASS  null text is rejected -> Text cannot be null.
+PASS  alphabetical format (expected A=2, B=3, C=4)
+PASS  count format (expected C=4, B=3, A=2)
+PASS  most frequent letter first (expected C)
+PASS  most frequent count (expected 4)
+PASS  least frequent letter last (expected A)
+PASS  full count order (expected C,B,A)
+PASS  equal counts are ordered A-Z (expected A,B)
+PASS  tie first count (expected 1)
+PASS  tie second count (expected 1)
+PASS  sorted view source cannot be null -> Counts cannot be null.
+PASS  format source cannot be null -> Counts cannot be null.
+
+-- Product inventory --
+PASS  new product is added
+PASS  duplicate product is rejected
+PASS  initial quantity (expected 5)
+PASS  zero-stock product is allowed
+PASS  stock can decrease
+PASS  quantity after decrease (expected 3)
+PASS  stock can increase
+PASS  quantity after increase (expected 7)
+PASS  missing product cannot be adjusted
+PASS  oversell is rejected -> Stock cannot go below zero.
+PASS  failed oversell leaves stock unchanged (expected 7)
+PASS  stock can be set
+PASS  set quantity (expected 10)
+PASS  missing product cannot be set
+PASS  total units (expected 17)
+PASS  negative initial quantity is rejected -> Quantity cannot be negative.
+PASS  blank product code is rejected -> Product code cannot be blank.
+PASS  product is removed
+PASS  removed product has no quantity (expected null)
+PASS  removing twice returns false
+PASS  snapshot cannot be modified -> null
+PASS  lookup ignores case and spaces (expected 7)
+
+-- Library book tracker --
+PASS  duplicate title is rejected
+PASS  initial copies (expected 2)
+PASS  first borrow succeeds
+PASS  second borrow succeeds
+PASS  borrow at zero copies fails
+PASS  no copies left (expected 0)
+PASS  return succeeds
+PASS  one copy available (expected 1)
+PASS  returning an unknown title fails
+PASS  borrowing an unknown title fails
+PASS  book is removed
+PASS  removed title has no copies (expected null)
+PASS  removing twice returns false
+PASS  negative copy count is rejected -> Copy count cannot be negative.
+PASS  blank title is rejected -> Title cannot be blank.
+
+RESULT: 156 passed, 0 failed
+All acceptance tests passed.

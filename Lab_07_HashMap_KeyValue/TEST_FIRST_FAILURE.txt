@@ -1,0 +1,216 @@
+Lab 07 - HashMap and Key-Value Structures
+Acceptance test runner (assertions enabled)
+
+-- Empty map --
+PASS  size is zero (expected 0)
+PASS  isEmpty is true
+PASS  missing lookup returns null (expected null)
+PASS  null lookup returns null (expected null)
+PASS  blank lookup returns null (expected null)
+PASS  contains is false
+PASS  student list is empty
+PASS  id list is empty
+PASS  snapshot is empty
+PASS  average is empty
+PASS  update on empty returns false
+PASS  remove on empty returns false
+PASS  top(0) is empty
+
+-- Add and retrieve --
+FAIL  first add succeeds (condition was false)
+FAIL  size after first add (expected 1, got 0)
+FAIL  directory is no longer empty (condition was false)
+FAIL  second add succeeds (condition was false)
+FAIL  record is found (condition was false)
+FAIL  name is correct (expected Ben, got null)
+FAIL  grade is correct (expected 91.0, got -1.0)
+FAIL  lookup ignores case and spaces (expected Ben, got null)
+PASS  wrong ID returns null (expected null)
+FAIL  student list is in ID order (expected 2025-001,2025-002, got )
+FAIL  snapshot has both keys (condition was false)
+
+-- Duplicate key --
+PASS  duplicate ID is rejected
+FAIL  size unchanged after duplicate (expected 1, got 0)
+FAIL  original name is preserved (expected Alice, got null)
+FAIL  original grade is preserved (expected 90.0, got -1.0)
+PASS  lower-case duplicate is rejected
+PASS  space-padded duplicate is rejected
+FAIL  still only one record (expected 1, got 0)
+FAIL  different ID is accepted (condition was false)
+
+-- Missing key --
+PASS  absent lookup returns null (expected null)
+PASS  contains is false
+PASS  update reports false
+FAIL  failed update did not add a record (expected 1, got 0)
+PASS  remove reports false
+FAIL  failed remove did not change size (expected 1, got 0)
+FAIL  existing record is untouched (expected Alice, got null)
+
+-- Record update --
+FAIL  existing ID updates (condition was false)
+FAIL  new grade is stored (expected 75.5, got -1.0)
+FAIL  name is preserved (expected Alice, got null)
+FAIL  ID is preserved (expected 2025-001, got null)
+PASS  update replaces the immutable value
+PASS  caller's old object is unchanged (expected 90.0)
+FAIL  update ignores case and spaces (condition was false)
+FAIL  second update is stored (expected 88.0, got -1.0)
+FAIL  lower boundary 0 is accepted (condition was false)
+FAIL  upper boundary 100 is accepted (condition was false)
+FAIL  grade below 0 is rejected (no exception was thrown)
+FAIL  grade above 100 is rejected (no exception was thrown)
+FAIL  NaN grade is rejected (no exception was thrown)
+FAIL  infinite grade is rejected (no exception was thrown)
+FAIL  failed updates leave grade unchanged (expected 100.0, got -1.0)
+FAIL  other record is untouched (expected 80.0, got -1.0)
+FAIL  average uses updated grades (expected 90.0, got -1.0)
+FAIL  top student is correct (expected 2025-001, got null)
+
+-- Removal --
+FAIL  existing ID is removed (condition was false)
+FAIL  size after remove (expected 1, got 0)
+PASS  removed record cannot be found (expected null)
+PASS  removing the same ID twice returns false
+PASS  null ID returns false
+PASS  blank ID returns false
+FAIL  other record is untouched (expected Ben, got null)
+FAIL  last record is removed (condition was false)
+PASS  directory is empty again
+
+-- Snapshot safety --
+FAIL  snapshot starts with both records (expected 2, got 0)
+FAIL  snapshot is keyed by ID (expected Alice, got null)
+FAIL  snapshot is not a live view (expected 2, got 0)
+FAIL  live directory has the new record (expected 3, got 0)
+FAIL  snapshot value is unchanged by a later update (expected 90.0, got -1.0)
+FAIL  live value shows the update (expected 10.0, got -1.0)
+PASS  snapshot cannot be modified -> null
+FAIL  snapshot entries cannot be removed (no exception was thrown)
+FAIL  student list is read-only (no exception was thrown)
+FAIL  id list is read-only (no exception was thrown)
+FAIL  top list is read-only (no exception was thrown)
+
+-- Validation --
+PASS  null ID is rejected -> ID cannot be blank.
+PASS  blank ID is rejected -> ID cannot be blank.
+PASS  null name is rejected -> Name cannot be blank.
+PASS  blank name is rejected -> Name cannot be blank.
+PASS  negative grade is rejected -> Grade must be a finite number between 0 and 100.
+PASS  grade above 100 is rejected -> Grade must be a finite number between 0 and 100.
+FAIL  null student is rejected by addStudent (no exception was thrown)
+FAIL  negative top limit is rejected (no exception was thrown)
+PASS  ID is trimmed (expected 2025-009)
+PASS  name is trimmed (expected Ana)
+
+-- Frequency counter (repeated characters) --
+PASS  letter counts are correct (expected {R=1, D=1, E=1, W=1, H=1, L=3, O=2})
+PASS  case is ignored (expected {A=2, Z=2})
+PASS  digits and punctuation are ignored (expected {A=1, B=1, C=1})
+PASS  repeated character accumulates (expected {A=4})
+PASS  single letter (expected {Q=1})
+PASS  empty input gives empty map
+PASS  only punctuation gives empty map
+PASS  null text is rejected -> Text cannot be null.
+PASS  alphabetical format (expected A=2, B=3, C=4)
+PASS  count format (expected C=4, B=3, A=2)
+PASS  most frequent letter first (expected C)
+PASS  most frequent count (expected 4)
+PASS  least frequent letter last (expected A)
+PASS  sorted view source cannot be null -> Counts cannot be null.
+PASS  format source cannot be null -> Counts cannot be null.
+
+-- Product inventory --
+PASS  new product is added
+PASS  duplicate product is rejected
+PASS  initial quantity (expected 5)
+PASS  zero-stock product is allowed
+PASS  stock can decrease
+PASS  quantity after decrease (expected 3)
+PASS  stock can increase
+PASS  quantity after increase (expected 7)
+PASS  missing product cannot be adjusted
+PASS  oversell is rejected -> Stock cannot go below zero.
+PASS  failed oversell leaves stock unchanged (expected 7)
+PASS  stock can be set
+PASS  set quantity (expected 10)
+PASS  missing product cannot be set
+PASS  total units (expected 17)
+PASS  negative initial quantity is rejected -> Quantity cannot be negative.
+PASS  blank product code is rejected -> Product code cannot be blank.
+PASS  product is removed
+PASS  removed product has no quantity (expected null)
+PASS  removing twice returns false
+PASS  snapshot cannot be modified -> null
+PASS  lookup ignores case and spaces (expected 7)
+
+-- Library book tracker --
+PASS  duplicate title is rejected
+PASS  initial copies (expected 2)
+PASS  first borrow succeeds
+PASS  second borrow succeeds
+PASS  borrow at zero copies fails
+PASS  no copies left (expected 0)
+PASS  return succeeds
+PASS  one copy available (expected 1)
+PASS  returning an unknown title fails
+PASS  borrowing an unknown title fails
+PASS  book is removed
+PASS  removed title has no copies (expected null)
+PASS  removing twice returns false
+PASS  negative copy count is rejected -> Copy count cannot be negative.
+PASS  blank title is rejected -> Title cannot be blank.
+
+RESULT: 89 passed, 50 failed
+Failures:
+  - first add succeeds (condition was false)
+  - size after first add (expected 1, got 0)
+  - directory is no longer empty (condition was false)
+  - second add succeeds (condition was false)
+  - record is found (condition was false)
+  - name is correct (expected Ben, got null)
+  - grade is correct (expected 91.0, got -1.0)
+  - lookup ignores case and spaces (expected Ben, got null)
+  - student list is in ID order (expected 2025-001,2025-002, got )
+  - snapshot has both keys (condition was false)
+  - size unchanged after duplicate (expected 1, got 0)
+  - original name is preserved (expected Alice, got null)
+  - original grade is preserved (expected 90.0, got -1.0)
+  - still only one record (expected 1, got 0)
+  - different ID is accepted (condition was false)
+  - failed update did not add a record (expected 1, got 0)
+  - failed remove did not change size (expected 1, got 0)
+  - existing record is untouched (expected Alice, got null)
+  - existing ID updates (condition was false)
+  - new grade is stored (expected 75.5, got -1.0)
+  - name is preserved (expected Alice, got null)
+  - ID is preserved (expected 2025-001, got null)
+  - update ignores case and spaces (condition was false)
+  - second update is stored (expected 88.0, got -1.0)
+  - lower boundary 0 is accepted (condition was false)
+  - upper boundary 100 is accepted (condition was false)
+  - grade below 0 is rejected (no exception was thrown)
+  - grade above 100 is rejected (no exception was thrown)
+  - NaN grade is rejected (no exception was thrown)
+  - infinite grade is rejected (no exception was thrown)
+  - failed updates leave grade unchanged (expected 100.0, got -1.0)
+  - other record is untouched (expected 80.0, got -1.0)
+  - average uses updated grades (expected 90.0, got -1.0)
+  - top student is correct (expected 2025-001, got null)
+  - existing ID is removed (condition was false)
+  - size after remove (expected 1, got 0)
+  - other record is untouched (expected Ben, got null)
+  - last record is removed (condition was false)
+  - snapshot starts with both records (expected 2, got 0)
+  - snapshot is keyed by ID (expected Alice, got null)
+  - snapshot is not a live view (expected 2, got 0)
+  - live directory has the new record (expected 3, got 0)
+  - snapshot value is unchanged by a later update (expected 90.0, got -1.0)
+  - live value shows the update (expected 10.0, got -1.0)
+  - snapshot entries cannot be removed (no exception was thrown)
+  - student list is read-only (no exception was thrown)
+  - id list is read-only (no exception was thrown)
+  - top list is read-only (no exception was thrown)
+  - null student is rejected by addStudent (no exception was thrown)
+  - negative top limit is rejected (no exception was thrown)

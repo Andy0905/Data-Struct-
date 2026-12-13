@@ -1,0 +1,96 @@
+
+============================================================
+TASK 1 - HashMap basics (grades)
+============================================================
+After put():        {Carla=85.5, Alice=89.5, Ben=91.0}
+get("Ben"):          91.0
+containsKey("Alice"): true
+containsKey("Dan"):   false
+remove("Carla"):      85.5
+After remove():     {Alice=89.5, Ben=91.0}
+get("Carla") after remove: null
+
+============================================================
+TASK 2 - Iteration with entrySet()
+============================================================
+Carla: 85.5
+Alice: 89.5
+Ben: 91.0
+Average: 88.67
+keySet(): [Carla, Alice, Ben]
+values(): [85.5, 89.5, 91.0]
+
+============================================================
+TASK 3 - HashMap of Student objects
+============================================================
+Duplicate 2025-001 accepted? false
+Retrieved 2025-002: 2025-002  Ben                       94.00
+Case/space-insensitive lookup: 2025-002  Ben                       94.00
+ID         Name                       Grade
+---------  -------------------------  -----
+2025-001  Alice                     89.50
+2025-002  Ben                       94.00
+2025-003  Carla                     85.50
+Snapshot keys: [2025-001, 2025-002, 2025-003]
+Average grade: 89.67
+Top student: 2025-002  Ben                       94.00
+
+============================================================
+TASK 4 - Mini application: product inventory
+============================================================
+Duplicate P-100 accepted? false
+Restock P-200 by 10: true
+Sell 3 of P-100:    true
+P-200 quantity: 15
+Rejected oversell: Stock cannot go below zero.
+Product     Quantity
+----------  --------
+P-100              9
+P-200             15
+P-300              0
+Total units: 24
+Remove P-300: true
+P-300 after remove: null
+
+============================================================
+PRACTICE 1 - Student directory (5 records)
+============================================================
+Record 2025-004: 2025-004  Dan                       78.00
+Update 2025-004: true
+Record after update: 2025-004  Dan                       82.25
+Average: 88.75
+Top 3:
+  2025-005  Eve                       95.50
+  2025-002  Ben                       91.00
+  2025-001  Alice                     89.50
+
+============================================================
+PRACTICE 2 - Library book tracker
+============================================================
+Borrow Clean Code:  true
+Borrow Clean Code:  true
+Borrow extra copy:  false
+Copies available:   0
+Return Clean Code:  true
+Copies available:   1
+Remove missing book: false
+Snapshot: {Clean Code=1, Effective Java=1}
+
+============================================================
+PRACTICE 3 - Frequency counter
+============================================================
+Input: "Hello, World!"
+Alphabetical: D=1, E=1, H=1, L=3, O=2, R=1, W=1
+By count:     L=3, O=2, D=1, E=1, H=1, R=1, W=1
+Input: "AABBBCCCC"
+Output: A=2, B=3, C=4
+
+============================================================
+CHALLENGE QUESTION - Two keys, one hash code
+============================================================
+HashMap computes index = (n - 1) & hash(key) and finds two entries
+in the same bucket. The entries are kept in a chain and equals()
+selects the exact key; put() with an equal key replaces the value.
+Since Java 8 a long chain (>= 8 entries) can become a red-black tree.
+That gives O(log n) only when keys are Comparable (or hashes differ);
+non-Comparable keys sharing one hash can still degrade to O(n).

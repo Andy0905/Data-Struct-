@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lab 07 - HashMap and Key-Value Structures</title>
+<style>
+  @page { margin: 2.2cm 2cm; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #111; }
+  h1 { font-size: 24pt; color: #1F3864; margin: 0 0 2pt 0; }
+  .subtitle { font-size: 12pt; color: #2E5496; margin: 0 0 18pt 0; }
+  h2 { font-size: 15pt; color: #1F3864; border-bottom: 1.5pt solid #B4C6E7; padding-bottom: 2pt; margin-top: 20pt; }
+  h3 { font-size: 12pt; color: #2E5496; margin-top: 14pt; }
+  p { margin: 6pt 0; }
+  ul, ol { margin: 4pt 0 8pt 18pt; }
+  li { margin: 2pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt 0; font-size: 9.5pt; }
+  th { background: #1F3864; color: #fff; padding: 5pt; text-align: left; border: 1pt solid #1F3864; }
+  td { border: 1pt solid #B4C6E7; padding: 5pt; vertical-align: top; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; color: #1F3864; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #F2F5FA; border-left: 3pt solid #2E5496; padding: 8pt; white-space: pre-wrap; margin: 8pt 0 12pt 0; }
+  .info td { border: none; padding: 2pt 8pt 2pt 0; font-size: 10.5pt; }
+  .info td.label { font-weight: bold; color: #1F3864; width: 110pt; }
+  .check { font-family: "Segoe UI Symbol", sans-serif; }
+  .small { font-size: 9.5pt; color: #444; }
+</style>
+</head>
+<body>
+
+<h1>Lab 07 - HashMap and Key-Value Structures</h1>
+<p class="subtitle">Hashing, buckets, collisions, and constant-time ambitions<br>
+Data Structures and Algorithms (Java) - 1st Semester, AY 2025-2026</p>
+
+<table class="info">
+  <tr><td class="label">Name</td><td>__________________________</td></tr>
+  <tr><td class="label">Section</td><td>__________________________</td></tr>
+  <tr><td class="label">Date submitted</td><td>__________________________</td></tr>
+  <tr><td class="label">Instructor</td><td>Engr. Jamie Eduardo Rosal, MSCpE</td></tr>
+  <tr><td class="label">Workbook</td><td>DSA-WB-07 / Lab 07 of 08</td></tr>
+</table>
+
+<h2>1. Objectives</h2>
+<ol>
+  <li>Explain key-value storage and how a hash function maps a key to a bucket.</li>
+  <li>Implement and manipulate data using Java's <code>HashMap</code> class.</li>
+  <li>Perform insert, retrieve, update, remove, and iteration operations.</li>
+  <li>Store objects as map values and use a map to solve a real data-management problem.</li>
+  <li>Compare HashMap efficiency with ArrayList and explain average versus worst-case complexity using measured evidence.</li>
+</ol>
+
+<h2>2. Discussion of Concepts</h2>
+<p>A <b>key-value pair</b> stores a value under a unique key. Unlike an array index, the key may be a string or an object. A <code>HashMap&lt;K,V&gt;</code> hashes the key, reduces the hash to a bucket index, and stores the entry there. A lookup follows the same path, so its average cost does not grow with the number of entries.</p>
+<p>Important properties used in this solution:</p>
+<ul>
+  <li><b>Keys are unique.</b> <code>put()</code> with an existing key replaces the value; it never creates a second entry.</li>
+  <li><b>No order guarantee.</b> Displays sort a copy of the entries instead of relying on bucket order.</li>
+  <li><b>Collisions are normal.</b> Different keys can share a bucket; <code>equals()</code> identifies the exact key. Java 8+ can turn a long chain into a red-black tree, but that guarantee is conditional (Section 5).</li>
+  <li><b>Load factor 0.75</b> and capacity doubling keep chains short in normal use.</li>
+  <li><b>Not thread-safe.</b> Concurrent use would require <code>ConcurrentHashMap</code>.</li>
+</ul>
+
+<table>
+  <tr><th>Class</th><th>Role</th></tr>
+  <tr><td><code>Student</code></td><td>Immutable ID/name/grade record with validation in the constructor</td></tr>
+  <tr><td><code>StudentDirectory</code></td><td><code>HashMap&lt;String, Student&gt;</code>: add, find, update, remove, snapshot, statistics</td></tr>
+  <tr><td><code>FrequencyCounter</code></td><td><code>HashMap&lt;Character, Integer&gt;</code> letter counter</td></tr>
+  <tr><td><code>ProductInventory</code></td><td>Task 4 product code to stock quantity mini application</td></tr>
+  <tr><td><code>Library</code></td><td>Practice Problem 2: book title to available copies</td></tr>
+</table>
+
+<p>Two design choices protect correctness:</p>
+<ol>
+  <li><b>Canonical keys.</b> IDs are trimmed and upper-cased before hashing, so <code>"s-1"</code>, <code>"S-1"</code> and <code>"&nbsp;S-1&nbsp;"</code> address the same bucket. The stored record keeps its original spelling.</li>
+  <li><b>Immutable values and copied views.</b> <code>Student</code> has no setters; <code>updateGrade</code> replaces the value. <code>snapshot()</code> copies the map and wraps it with <code>Collections.unmodifiableMap</code>, so neither the map structure nor the values can change after the snapshot is taken.</li>
+</ol>
+
+<h2>3. Pseudocode and Implementation</h2>
+
+<h3>3.1 Student directory</h3>
+<pre>class StudentDirectory
+    byId : HashMap&lt;String, Student&gt;          // canonical ID -&gt; immutable record
+
+    addStudent(student):
+        if student is null: throw IllegalArgumentException
+        key = trim(upper(student.id))
+        if byId.containsKey(key): return false     // duplicate rejected
+        byId.put(key, student)
+        return true
+
+    findById(id):
+        key = trim(upper(id))
+        return key.isEmpty() ? null : byId.get(key)   // one hash lookup
+
+    updateGrade(id, grade):
+        current = byId.get(trim(upper(id)))
+        if current is null: return false
+        byId.put(key, current.withGrade(grade))       // validates before replacing
+        return true
+
+    removeById(id):
+        key = trim(upper(id))
+        return !key.isEmpty() and byId.remove(key) is not null
+
+    snapshot():
+        copy = new LinkedHashMap
+        for (key, student) in byId: copy.put(key, student)
+        return unmodifiableMap(copy)</pre>
+
+<h3>3.2 Frequency counter</h3>
+<pre>procedure letterFrequency(text):
+    if text is null: throw IllegalArgumentException
+    counts = new HashMap&lt;Character, Integer&gt;
+    for each character c in text:
+        if c is not a letter: continue
+        key = upper(c)
+        counts[key] = counts.getOrDefault(key, 0) + 1
+    return counts</pre>
+
+<h3>3.3 Files and commands</h3>
+<table>
+  <tr><th>File</th><th>Contents</th></tr>
+  <tr><td><code>src/Student.java</code></td><td>Immutable record, validation, <code>withGrade</code>, equality</td></tr>
+  <tr><td><code>src/StudentDirectory.java</code></td><td>Required HashMap API, snapshots, statistics</td></tr>
+  <tr><td><code>src/FrequencyCounter.java</code></td><td>Counting, sorting, formatting</td></tr>
+  <tr><td><code>src/ProductInventory.java</code></td><td>Add, update, remove, display stock</td></tr>
+  <tr><td><code>src/Library.java</code></td><td>Borrow, return, remove book copies</td></tr>
+  <tr><td><code>src/Lab07Demo.java</code></td><td>Tasks 1-4 and Practice Problems 1-3</td></tr>
+  <tr><td><code>src/Benchmark.java</code></td><td>Lookup, mutation, snapshot, frequency, collision measurements</td></tr>
+  <tr><td><code>test/LabTestRunner.java</code></td><td>156 plain-Java acceptance checks</td></tr>
+</table>
+
+<pre>javac -Xlint:all -d out src\*.java test\*.java
+java -ea -cp out LabTestRunner
+java -cp out Lab07Demo
+java -cp out Benchmark</pre>
+
+<p>The runner verifies that <code>-ea</code> is active and exits with code 2 otherwise, so a green result cannot come from silently disabled assertions.</p>
+
+<h2>4. Output</h2>
+
+<h3>4.1 Acceptance suite</h3>
+<p>Full log: <code>RUN_OUTPUT.txt</code>.</p>
+<pre>Lab 07 - HashMap and Key-Value Structures
+Acceptance test runner (assertions enabled)
+...
+RESULT: 156 passed, 0 failed
+All acceptance tests passed.</pre>
+<p>The suite covers the required matrix: empty map, duplicate key (including <code>s-1</code> and padded variants), missing key, record update, removal, and repeated characters. It also covers validation, snapshot independence, unmodifiable views, inventory oversell, and library limits.</p>
+
+<h3>4.2 Demonstration (excerpt)</h3>
+<p>Full log: <code>DEMO_OUTPUT.txt</code>.</p>
+<pre>TASK 3 - HashMap of Student objects
+Duplicate 2025-001 accepted? false
+Retrieved 2025-002: 2025-002  Ben                       94.00
+ID         Name                       Grade
+---------  -------------------------  -----
+2025-001  Alice                     89.50
+2025-002  Ben                       94.00
+2025-003  Carla                     85.50
+
+TASK 4 - Mini application: product inventory
+Rejected oversell: Stock cannot go below zero.
+P-100              9
+P-200             15
+P-300              0
+Total units: 24
+
+PRACTICE 3 - Frequency counter
+Input: "Hello, World!"
+Alphabetical: D=1, E=1, H=1, L=3, O=2, R=1, W=1
+By count:     L=3, O=2, D=1, E=1, H=1, R=1, W=1
+Input: "AABBBCCCC"
+Output: A=2, B=3, C=4</pre>
+
+<h3>4.3 Test-first checkpoint</h3>
+<p>Before the directory was implemented, the same suite ran against the stub and failed as expected (<code>TEST_FIRST_FAILURE.txt</code>):</p>
+<pre>RESULT: 89 passed, 50 failed
+
+FAIL  first add succeeds (condition was false)
+FAIL  size after first add (expected 1, got 0)
+FAIL  directory is no longer empty (condition was false)
+FAIL  second add succeeds (condition was false)
+FAIL  record is found (condition was false)</pre>
+<p>The final run is green without deleting or weakening any check.</p>
+
+<h2>5. Complexity Analysis</h2>
+<p>The benchmark is in <code>src/Benchmark.java</code>; raw output is in <code>BENCHMARK_OUTPUT.txt</code>. It uses <code>System.nanoTime()</code>, performs five warm-up rounds, runs five trials, and keeps only the measured operation inside the timed region. The reported number is the median, in nanoseconds per operation.</p>
+
+<h3>5.1 Predictions versus measurements</h3>
+<table>
+  <tr><th>Operation</th><th>Average</th><th>Worst</th><th>Measured (one representative run)</th></tr>
+  <tr><td><code>put</code> / <code>get</code> / <code>remove</code></td><td>O(1)</td><td>O(n)</td><td>get 72.2 / 75.6 / 103.8 ns/op at n = 1k / 10k / 100k; full-pass put/get/remove at 100k: 58.2 / 66.3 / 19.3 ns/op</td></tr>
+  <tr><td>ArrayList search (comparison)</td><td>O(n)</td><td>O(n)</td><td>1,504 &rarr; 14,287 &rarr; 129,159 ns/op (21x to 1,245x slower than the map)</td></tr>
+  <tr><td><code>snapshot()</code></td><td>O(n)</td><td>O(n)</td><td>0.720 ms at 10k and 8.357 ms at 100k (72 and 84 ns per entry)</td></tr>
+  <tr><td>Letter frequency</td><td>O(n)</td><td>O(n<sup>2</sup>) pathological</td><td>15.1 / 18.1 / 16.8 ns per character</td></tr>
+  <tr><td>Colliding-key probe</td><td>O(1) expected</td><td>O(n) here</td><td>1,821 &rarr; 12,203 &rarr; 67,995 ns/op at 1k / 4k / 16k</td></tr>
+</table>
+
+<p>The HashMap numbers stay flat while the list grows linearly; at 100,000 entries the hash lookup is about 1,245x faster. Frequency counting is linear in the number of characters because each character performs one map update (amortised O(1)). Snapshot time grows with the number of entries, confirming the O(n) copy.</p>
+<p class="small">The first row's 100k get (103.8 ns) samples 2,000 keys; the full-pass row times all 100,000 keys, so those two numbers should not be compared directly. Absolute values vary between runs; <code>BENCHMARK_OUTPUT.txt</code> is one representative run.</p>
+
+<h3>5.2 Why the collision probe is still linear</h3>
+<p>All probe keys return <code>hashCode() = 0</code> and are <b>not</b> <code>Comparable</code>. Java 8+ treeifies a long bucket (verified: the bin class becomes <code>HashMap$TreeNode</code>), but tree search needs a direction. With equal full hashes and no <code>Comparable</code> implementation, <code>TreeNode.find</code> cannot choose left or right and searches both subtrees, so lookup still scans. The measured cost grows roughly linearly with n: 67,995 ns/op at 16k versus 66 ns/op for well-distributed string keys at the same size.</p>
+<p>This corrected an earlier, too-general claim that tree bins make every worst case O(log n). Tree bins help only inside a colliding bucket, and only when full hashes or comparable keys give a direction. Spread-out hashes already keep buckets short. Real-world keys (String, Integer) satisfy this, which is why normal HashMap behaviour remains O(1) average.</p>
+
+<h3>5.3 Measurement limits</h3>
+<p><code>nanoTime</code> has overhead; the JVM uses JIT, so warm-up runs are discarded; the machine also runs other processes. Median-of-five reduces noise but does not turn this into a formal microbenchmark. The colliding-key map is built with smaller n because its construction is O(n<sup>2</sup>). Only single-threaded behaviour on this machine and this JVM is measured. A full JMH study is outside the lab scope.</p>
+
+<h2>6. Challenge Question</h2>
+<p><b>If two different keys have the same hash code, how does HashMap handle it?</b></p>
+<p>Both keys map to the same bucket index. The bucket holds more than one entry: initially a linked chain, where each node stores the hash, key, value, and a <code>next</code> reference. A lookup hashes the key, finds the bucket, then compares hashes and calls <code>equals()</code> along the chain until the matching key is found. <code>put()</code> with a key that is already present replaces that entry's value rather than adding a duplicate.</p>
+<p>This is a collision, not an error. Performance degrades only when many keys share a bucket. Java 8+ converts a sufficiently long chain into a red-black tree to limit the damage, but as the benchmark shows, equal hashes plus non-Comparable keys can still scan. Good practice is a well-distributed <code>hashCode()</code>, an <code>equals()</code> consistent with it, and a sensible initial capacity/load factor.</p>
+
+<h2>7. Reflection</h2>
+
+<h3>How is a HashMap more efficient than an ArrayList or LinkedList?</h3>
+<p>A list finds a key by checking elements one at a time: O(n), and a linked list also suffers from poor cache locality. A map hashes the key and jumps almost directly to the entry: O(1) average. The measurements show the gap: about 72.2 ns/op in the map at n = 1,000 and 103.8 ns/op at n = 100,000, while <code>ArrayList.indexOf</code> grew from 1,504 to 129,159 ns/op (about 1,245x slower at 100k). The map pays extra memory for the table and requires a good <code>hashCode()</code>/<code>equals()</code> pair; it also gives up ordering, so this solution sorts a snapshot when sorted output is needed.</p>
+
+<h3>What types of problems are best solved with key-value structures?</h3>
+<p>Problems whose main question is "given this identifier, what is the value?": student ID to record, product code to stock, book title to copies, letter to frequency, username to session, cache key to result. They are a poor fit for ordered traversal, range queries, or nearest-neighbour searches, which need a sorted structure, a tree, or a database index.</p>
+
+<h3>What are the risks of collisions, and how can they be avoided?</h3>
+<p>Collisions force multiple comparisons in one bucket and can degrade O(1) toward O(n); a deliberately bad hash enables hash flooding. Mitigations: a well-distributed <code>hashCode()</code> consistent with <code>equals()</code>, a reasonable load factor, pre-sizing when the size is known, immutable keys, and library types with tested hashes. Long bins can treeify on Java 8+, but that is a damage limiter, not a substitute for hash quality. Collisions cannot be eliminated, only made rare and handled predictably.</p>
+
+<h3>Which invariant or edge case caused the most difficult failure?</h3>
+<p>The snapshot invariant. A shallow map copy still shares mutable <code>Student</code> objects, so a later grade change would silently change the "snapshot". The fix was to make <code>Student</code> immutable and replace values on update. The test <code>snapshot value is unchanged by a later update</code> proves it.</p>
+
+<h3>How did measured operations compare with the complexity prediction?</h3>
+<p>Get stayed flat (~72-104 ns/op) while the list grew linearly, snapshot time grew proportionally (0.720 to 8.357 ms for 10x n), and frequency counting stayed at ~15-18 ns/char. The collision probe contradicted the initial "tree bins are O(log n)" claim: the bin was a <code>HashMap$TreeNode</code>, yet 16k keys took 67,995 ns/op because the keys were non-Comparable and shared one hash. The claim was corrected rather than hidden.</p>
+
+<h3>Which agent recommendation was verified independently?</h3>
+<p>The complexity audit recommended changing <code>snapshot()</code> because it called the sorting <code>getStudents()</code> and was therefore O(n log n), not the claimed O(n). Reading the call chain confirmed the sort; the method now iterates the map entries directly, and the benchmark shows linear growth. The suggestion to make <code>Student</code> immutable was verified by the snapshot test and by reading the update path.</p>
+
+<h3>What would change for a much larger dataset?</h3>
+<p>Pre-size the map, consider primitive-specialised maps to avoid boxing, measure memory as well as time, use <code>ConcurrentHashMap</code> or partitioning for concurrency, and use a <code>TreeMap</code>, B-tree, or database index if sorted or range queries dominate. For persistence, a database would replace the in-memory map.</p>
+
+<h3>What limitation remains?</h3>
+<p>The solution is in-memory and not thread-safe. IDs are canonicalised to upper-case, so IDs differing only by case are intentionally the same key. <code>snapshot()</code> is an O(n) copy, and the benchmark is a local microbenchmark: JIT, GC, and machine noise remain, and only single-threaded behaviour on one JVM was measured. The frequency counter handles Unicode letters via <code>Character.isLetter</code>, but the examples and tests focus on A-Z.</p>
+
+<h2>Submission Checklist</h2>
+<p class="check">&#9745; src/ contains the completed implementation.<br>
+&#9745; test/ contains normal, boundary, and invalid-operation tests.<br>
+&#9745; All tests compile and pass with assertions enabled (156/156).<br>
+&#9745; AGENT_LOG.md records the student plan before Build edits.<br>
+&#9745; Accepted and rejected agent suggestions include reasons.<br>
+&#9745; Complexity predictions are compared with measured evidence.<br>
+&#9745; No out/ directory, credentials, or personal data are submitted.<br>
+&#9744; I can explain and modify the implementation during a live check.</p>
+
+</body>
+</html>
